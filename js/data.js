@@ -11,300 +11,6 @@ const defaultCategories = [
   { id: 'DM06', name: 'Toán học' },
   { id: 'DM07', name: 'Triết học' }
 ];
-const defaultBookTitles = [
-  {
-    id: 'DS001',
-    title: 'Clean Code: A Handbook of Agile Software Craftsmanship',
-    authors: 'Robert C. Martin',
-    author: 'Robert C. Martin',
-    publisher: 'Prentice Hall',
-    category: 'Công nghệ thông tin',
-    genre: 'Lập trình',
-    subject: 'Phát triển phần mềm',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/cleancode.webp'
-  },
-  {
-    id: 'DS002',
-    title: 'Giáo trình Giải tích Tập 2',
-    authors: 'Trần Đức Long - ĐHQG HN',
-    author: 'Trần Đức Long - ĐHQG HN',
-    publisher: 'Đại học Quốc gia Hà Nội',
-    category: 'Toán học',
-    genre: 'Giải tích',
-    subject: 'Toán học',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/giatich.webp'
-  },
-  {
-    id: 'DS003',
-    title: 'Triết học',
-    authors: 'Edward Craig',
-    author: 'Edward Craig',
-    publisher: 'NXB Tri Thức',
-    category: 'Triết học',
-    genre: 'Triết học',
-    subject: 'Triết học nhập môn',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/triethoc.jpg'
-  },
-  {
-    id: 'DS004',
-    title: 'Lịch sử Văn minh Thế giới',
-    authors: 'Đào Tuấn Thành (Chủ biên)',
-    author: 'Đào Tuấn Thành (Chủ biên)',
-    publisher: 'NXB Đại học Sư phạm',
-    category: 'Lịch sử',
-    genre: 'Lịch sử',
-    subject: 'Văn minh thế giới',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/lichsuvanminhthegioi.jpg'
-  },
-  {
-    id: 'DS005',
-    title: 'Cây cam ngọt của tôi',
-    authors: 'José Mauro de Vasconcelos',
-    author: 'José Mauro de Vasconcelos',
-    publisher: 'Nhã Nam',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết',
-    subject: 'Văn học nước ngoài',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/caycamngotcuatoi.jpg'
-  },
-  {
-    id: 'DS006',
-    title: 'Chiếc lá cuối cùng',
-    authors: 'O. Henry',
-    author: 'O. Henry',
-    publisher: 'NXB Văn học',
-    category: 'Văn học',
-    genre: 'Truyện ngắn',
-    subject: 'Văn học nước ngoài',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/chieclacuoicung.jpg'
-  },
-  {
-    id: 'DS007',
-    title: 'Dế Mèn phiêu lưu ký',
-    authors: 'Tô Hoài',
-    author: 'Tô Hoài',
-    publisher: 'NXB Kim Đồng',
-    category: 'Văn học',
-    genre: 'Văn học thiếu nhi',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/demenphieuluuky.jpg'
-  },
-  {
-    id: 'DS008',
-    title: 'Làm đĩ',
-    authors: 'Vũ Trọng Phụng',
-    author: 'Vũ Trọng Phụng',
-    publisher: 'NXB Văn học',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/lamdi.jpg'
-  },
-  {
-    id: 'DS009',
-    title: 'Đọc sách cộng hưởng',
-    authors: 'Watanabe Yasuhiro',
-    author: 'Watanabe Yasuhiro',
-    publisher: 'NXB Lao Động',
-    category: 'Kỹ năng đọc',
-    genre: 'Kỹ năng đọc',
-    subject: 'Phương pháp đọc sách',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/sachconghuon.jpg'
-  },
-  {
-    id: 'DS010',
-    title: 'Suối ấm mặt trời',
-    authors: 'José Mauro de Vasconcelos',
-    author: 'José Mauro de Vasconcelos',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết',
-    subject: 'Văn học nước ngoài',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/suoiammattroi.jpg'
-  },
-  {
-    id: 'DS011',
-    title: 'Số đỏ',
-    authors: 'Vũ Trọng Phụng',
-    author: 'Vũ Trọng Phụng',
-    publisher: 'Lê Cường',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết trào phúng',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/sodo.jpg'
-  },
-  {
-    id: 'DS012',
-    title: 'MANAGING INFORMATION TECHNOLOGY',
-    authors: 'Francisco Castillo, Korina Monoso',
-    author: 'Francisco Castillo, Korina Monoso',
-    publisher: 'Springer',
-    category: 'Công nghệ thông tin',
-    genre: 'Công nghệ thông tin',
-    subject: 'Quản trị công nghệ thông tin',
-    total: 5,
-    available: 5,
-    isbn: '3031390156, 978-3031390159',
-    coverUrl: '../assets/images/cleancode.webp'
-  },
-  {
-    id: 'DS013',
-    title: 'Lập trình C++ căn bản và nâng cao',
-    authors: 'GS. Phạm Văn Ất',
-    author: 'GS. Phạm Văn Ất',
-    publisher: 'NXB Khoa học & Kỹ thuật',
-    category: 'Công nghệ thông tin',
-    genre: 'Lập trình',
-    subject: 'Ngôn ngữ C++',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/cleancode.webp'
-  },
-  {
-    id: 'DS014',
-    title: 'Giáo trình Toán cao cấp - Giải tích 1',
-    authors: 'Nguyễn Đình Trí (Chủ biên)',
-    author: 'Nguyễn Đình Trí (Chủ biên)',
-    publisher: 'NXB Giáo Dục',
-    category: 'Toán học',
-    genre: 'Giải tích',
-    subject: 'Toán học',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/giatich.webp'
-  },
-  {
-    id: 'DS015',
-    title: 'Lịch sử Triết học phương Tây',
-    authors: 'Bertrand Russell',
-    author: 'Bertrand Russell',
-    publisher: 'NXB Thế Giới',
-    category: 'Triết học',
-    genre: 'Triết học',
-    subject: 'Triết học phương Tây',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/triethoc.jpg'
-  },
-  {
-    id: 'DS016',
-    title: 'Lịch sử Nền văn minh Ả Rập',
-    authors: 'Will Durant',
-    author: 'Will Durant',
-    publisher: 'NXB Hồng Đức',
-    category: 'Lịch sử',
-    genre: 'Lịch sử',
-    subject: 'Lịch sử thế giới',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/lichsuvanminhthegioi.jpg'
-  },
-  {
-    id: 'DS017',
-    title: 'Tôi thấy hoa vàng trên cỏ xanh',
-    authors: 'Nguyễn Nhật Ánh',
-    author: 'Nguyễn Nhật Ánh',
-    publisher: 'NXB Trẻ',
-    category: 'Văn học',
-    genre: 'Truyện dài',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/caycamngotcuatoi.jpg'
-  },
-  {
-    id: 'DS018',
-    title: 'Mắt biếc',
-    authors: 'Nguyễn Nhật Ánh',
-    author: 'Nguyễn Nhật Ánh',
-    publisher: 'NXB Trẻ',
-    category: 'Văn học',
-    genre: 'Truyện dài',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/demenphieuluuky.jpg'
-  },
-  {
-    id: 'DS019',
-    title: 'Tắt đèn',
-    authors: 'Ngô Tất Tố',
-    author: 'Ngô Tất Tố',
-    publisher: 'NXB Văn học',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết hiện thực',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/lamdi.jpg'
-  },
-  {
-    id: 'DS020',
-    title: 'Bỉ vỏ',
-    authors: 'Nguyên Hồng',
-    author: 'Nguyên Hồng',
-    publisher: 'NXB Văn học',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/sodo.jpg'
-  },
-  {
-    id: 'DS021',
-    title: 'Tuổi thơ dữ dội',
-    authors: 'Phùng Quán',
-    author: 'Phùng Quán',
-    publisher: 'NXB Kim Đồng',
-    category: 'Văn học',
-    genre: 'Tiểu thuyết chiến tranh',
-    subject: 'Văn học Việt Nam',
-    total: 5,
-    available: 5,
-    coverUrl: '../assets/images/chieclacuoicung.jpg'
-  }
-];
-let _seedCopySeq = 0;
-const defaultBookCopies = defaultBookTitles.flatMap(b =>
-  ['A1 - Ngăn 1', 'A1 - Ngăn 2', 'B1 - Ngăn 1', 'B1 - Ngăn 2', 'B2 - Ngăn 1'].map(location => {
-    _seedCopySeq += 1;
-    const copyId = `CS${String(_seedCopySeq).padStart(3, '0')}`;
-    return {
-      id: copyId,
-      bookId: b.id,
-      bookTitleId: b.id,
-      bookTitle: b.title,
-      barcode: copyId,
-      physicalStatus: 'TỐT',
-      circulationStatus: 'SẴN SÀNG',
-      status: 'SẴN SÀNG',
-      location,
-      coverUrl: b.coverUrl
-    };
-  })
-);
 const defaultImportReceipts = [];
 const defaultSuppliers = [];
 const defaultPublishers = [];
@@ -474,8 +180,6 @@ const DataService = {
     const defaultData = {
       [this.KEYS.EMPLOYEES]: defaultEmployees,
       [this.KEYS.LOGS]: defaultLogs,
-      [this.KEYS.BOOK_TITLES]: defaultBookTitles,
-      [this.KEYS.BOOK_COPIES]: defaultBookCopies,
       [this.KEYS.IMPORT_RECEIPTS]: defaultImportReceipts,
       [this.KEYS.SUPPLIERS]: defaultSuppliers,
       [this.KEYS.PUBLISHERS]: defaultPublishers,
@@ -488,6 +192,10 @@ const DataService = {
     };
 
     Object.entries(this.KEYS).forEach(([name, key]) => {
+      if (key === this.KEYS.BOOK_TITLES || key === this.KEYS.BOOK_COPIES) {
+        this._cache[key] = [];
+        return;
+      }
       let stored = null;
       try {
         const raw = localStorage.getItem(key);
@@ -780,7 +488,7 @@ function addLog(action, target, detail) {
 }
 
 function getBookTitles() {
-  return DataService.getAll(DataService.KEYS.BOOK_TITLES, defaultBookTitles);
+  return DataService.getAll(DataService.KEYS.BOOK_TITLES);
 }
 
 function saveBookTitles(list) {
@@ -788,7 +496,7 @@ function saveBookTitles(list) {
 }
 
 function getBookCopies() {
-  return DataService.getAll(DataService.KEYS.BOOK_COPIES, defaultBookCopies);
+  return DataService.getAll(DataService.KEYS.BOOK_COPIES);
 }
 
 function saveBookCopies(list) {
@@ -879,6 +587,7 @@ if (typeof DataService !== 'undefined' && !DataService._cache) {
 
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('storage', (e) => {
+    if (e.key === DataService.KEYS.BOOK_TITLES || e.key === DataService.KEYS.BOOK_COPIES) return;
     if (e.key && Object.values(DataService.KEYS).includes(e.key)) {
       try {
         const parsed = JSON.parse(e.newValue);

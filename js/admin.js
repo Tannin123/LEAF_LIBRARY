@@ -598,7 +598,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               </div>
               <div class="supplier-field-block">
                 <label class="supplier-label-italic">Mật khẩu mới</label>
-                <input type="password" class="form-input-text" id="selfNewPwdInput" placeholder="Tối thiểu 6 ký tự...">
+                <input type="password" class="form-input-text" id="selfNewPwdInput" placeholder="Tối thiểu 8 ký tự...">
               </div>
               <div class="confirm-buttons-row" style="margin-top: 8px;">
                 <button type="button" class="btn-action-gray" data-close="modalChangePasswordGlobal">HỦY BỎ</button>
@@ -1992,6 +1992,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     copyBookSelect.addEventListener('change', () => updateBookCopyStockSummary(copyBookSelect.value));
 
+    const copyLocationSelect = document.getElementById('bcLocationInput');
+    const shelfLocations = ['A1 - Ngăn 1', 'A1 - Ngăn 2', 'B1 - Ngăn 1', 'B1 - Ngăn 2', 'B2 - Ngăn 1'];
+    function setCopyLocationOptions(location = shelfLocations[0]) {
+      const selectedLocation = location || shelfLocations[0];
+      const locations = new Set([...shelfLocations, selectedLocation]);
+      copyLocationSelect.replaceChildren(...Array.from(locations, shelf => new Option(shelf, shelf)));
+      copyLocationSelect.value = selectedLocation;
+    }
+
     document.getElementById('btnAddBookCopy').addEventListener('click', () => {
       const books = getBookTitles();
       isCreatingBookCopy = true;
@@ -2001,8 +2010,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('modalBookCopyHeader').textContent = 'LEAF LIBRARY - THÊM CUỐN SÁCH MỚI';
       document.getElementById('bcIdInput').value = selectedBookCopyId;
       setCopyBookOptions(firstBook?.id, true);
-      document.getElementById('bcImportDetail').value = '';
-      document.getElementById('bcLocationInput').value = 'A1 - Ngăn 1';
+      setCopyLocationOptions();
       document.getElementById('bcPhysicalInput').value = 'TỐT';
       document.getElementById('bcCirculationInput').value = 'SẴN SÀNG';
       openModal('modalBookCopy');
@@ -2024,8 +2032,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('modalBookCopyHeader').textContent = 'LEAF LIBRARY - THÔNG TIN CUỐN SÁCH';
         document.getElementById('bcIdInput').value = copy.id;
         setCopyBookOptions(copy.bookId, false);
-        document.getElementById('bcImportDetail').value = copy.importDetailId || '';
-        document.getElementById('bcLocationInput').value = copy.location;
+        setCopyLocationOptions(copy.location);
         document.getElementById('bcPhysicalInput').value = copy.physicalStatus;
         const supportedStatus = Array.from(bcCirculationInput.options).some(option => option.value === copy.circulationStatus);
         bcCirculationInput.value = supportedStatus ? copy.circulationStatus : '';
@@ -2048,7 +2055,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('bcIdInput')?.focus();
         return;
       }
-      const locVal = document.getElementById('bcLocationInput').value.trim() || 'A1 - Ngăn 1';
+      const locVal = copyLocationSelect.value;
       const phyVal = document.getElementById('bcPhysicalInput').value.trim().toUpperCase() || 'TỐT';
       const existingCopy = isCreatingBookCopy ? undefined : copies.find(copy => copy.id === selectedBookCopyId);
       let cirVal = bcCirculationInput.value || existingCopy?.circulationStatus || 'SẴN SÀNG';
@@ -3894,6 +3901,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const loanReaderIdInput = document.getElementById('loanReaderIdInput');
     const loanReaderNameInput = document.getElementById('loanReaderNameInput');
     const loanCopyIdInput = document.getElementById('loanCopyIdInput');
+    const loanBookSuggestions = document.getElementById('loanBookSuggestions');
     const loanSelectedBooksList = document.getElementById('loanSelectedBooksList');
     const loanBookCountInput = document.getElementById('loanBookCountInput');
     const loanFormError = document.getElementById('loanFormError');
@@ -3908,7 +3916,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!loanSelectedBooksList) return;
       if (loanBookCountInput) loanBookCountInput.value = String(selectedCopiesForLoan.length);
       if (!selectedCopiesForLoan.length) {
-        loanSelectedBooksList.innerHTML = '<div style="text-align: center; color: #64748B; font-size: 13px; padding: 18px 8px;">Chưa chọn cuốn sách nào. Nhập mã cuốn sách ở trên và bấm (+).</div>';
+        loanSelectedBooksList.innerHTML = '<div style="text-align: center; color: #64748B; font-size: 13px; padding: 18px 8px;">Chưa chọn cuốn sách nào. Chọn từ gợi ý hoặc nhập mã rồi bấm (+).</div>';
         return;
       }
       loanSelectedBooksList.innerHTML = selectedCopiesForLoan.map(copy => `
@@ -3951,6 +3959,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (loanReaderIdInput) loanReaderIdInput.value = '';
       if (loanReaderNameInput) loanReaderNameInput.value = '-';
       if (loanCopyIdInput) loanCopyIdInput.value = '';
+      renderLoanBookSuggestions();
       const statusWrap = document.getElementById('statusFieldWrapper');
       if (statusWrap) statusWrap.style.display = 'none';
       const titleEl = document.getElementById('loanModalTitle');
@@ -3986,17 +3995,52 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    function addCopyToLoanSelection() {
+    function normalizeLoanBookSearch(value) {
+      return String(value ?? '').toLowerCase().normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+    }
+
+    function renderLoanBookSuggestions() {
+      const query = normalizeLoanBookSearch(loanCopyIdInput.value);
+      loanBookSuggestions.hidden = !query;
+      if (!query) {
+        loanBookSuggestions.replaceChildren();
+        return;
+      }
+
+      const titles = new Map(getBookTitles().map(book => [String(book.id), book.title]));
+      const selectedIds = new Set(selectedCopiesForLoan.map(copy => String(copy.id)));
+      const results = getBookCopies()
+        .filter(copy => {
+          if (selectedIds.has(String(copy.id))) return false;
+          const status = normalizeLoanBookSearch(copy.circulationStatus || copy.status);
+          if (!['san sang', 'co san', 'giu cho nguoi cho'].includes(status)) return false;
+          const title = titles.get(String(copy.bookId)) || copy.bookTitle;
+          return normalizeLoanBookSearch(title).includes(query) || normalizeLoanBookSearch(copy.id).includes(query);
+        });
+      loanBookSuggestions.innerHTML = results.length
+        ? results.map(copy => `
+          <button type="button" class="loan-book-suggestion" data-loan-copy-id="${esc(copy.id)}">
+            <strong>${esc(titles.get(String(copy.bookId)) || copy.bookTitle || copy.bookId)}</strong>
+            <small>${esc(copy.id)} · ${esc(copy.location || copy.shelfLocation || 'Kho thư viện')}</small>
+          </button>
+        `).join('')
+        : '<div class="loan-book-stock" style="padding: 8px 12px;">Không tìm thấy cuốn có thể mượn.</div>';
+    }
+
+    function addCopyToLoanSelection(suggestedId) {
       setLoanFormErr('');
-      const cid = (loanCopyIdInput?.value || '').trim();
+      const cid = suggestedId || loanCopyIdInput.value.trim();
       if (!cid) {
-        setLoanFormErr('Vui lòng nhập hoặc quét mã cá biệt cuốn sách.');
+        setLoanFormErr('Vui lòng nhập tên sách hoặc mã cuốn sách.');
         return;
       }
       const copies = typeof getBookCopies === 'function' ? getBookCopies() : [];
       const copy = copies.find(c => String(c.id).toLowerCase() === cid.toLowerCase());
       if (!copy) {
-        setLoanFormErr(`Không tìm thấy cuốn sách có mã "${cid}" trong kho.`);
+        const firstSuggestion = loanBookSuggestions.querySelector('button');
+        if (firstSuggestion) firstSuggestion.focus();
+        else setLoanFormErr(`Không tìm thấy cuốn có thể mượn với tên hoặc mã "${cid}".`);
         return;
       }
       const st = String(copy.circulationStatus || copy.status || '').toUpperCase();
@@ -4010,12 +4054,22 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       selectedCopiesForLoan.push(copy);
       if (loanCopyIdInput) loanCopyIdInput.value = '';
+      renderLoanBookSuggestions();
       renderSelectedLoanBooks();
+      loanCopyIdInput.focus();
     }
 
-    document.getElementById('btnAddLoanBook')?.addEventListener('click', addCopyToLoanSelection);
+    document.getElementById('btnAddLoanBook')?.addEventListener('click', () => addCopyToLoanSelection());
+    loanCopyIdInput?.addEventListener('input', () => {
+      setLoanFormErr('');
+      renderLoanBookSuggestions();
+    });
+    loanBookSuggestions?.addEventListener('click', e => {
+      const button = e.target.closest('[data-loan-copy-id]');
+      if (button) addCopyToLoanSelection(button.dataset.loanCopyId);
+    });
     loanCopyIdInput?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
         addCopyToLoanSelection();
       }
@@ -4026,6 +4080,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const cid = btn.getAttribute('data-remove-copy');
       selectedCopiesForLoan = selectedCopiesForLoan.filter(c => String(c.id) !== String(cid));
       renderSelectedLoanBooks();
+      renderLoanBookSuggestions();
     });
 
     document.getElementById('btnSubmitLoan')?.addEventListener('click', async () => {

@@ -89,6 +89,50 @@ body.auth-page {
   display: block;
 }
 
+.auth-page #form-login {
+  position: relative;
+}
+
+.auth-page .login-cat {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: clamp(54px, 14vw, 88px);
+  height: auto;
+  transform: translateY(-63%) rotate(8deg);
+  pointer-events: none;
+}
+
+@media (max-height: 560px) {
+  .auth-page #form-login {
+    margin-top: 42px;
+  }
+}
+
+.login-cat-eyes,
+.login-cat-paw {
+  transition: transform 220ms ease;
+}
+
+#form-login[data-cat-state="watching"] .login-cat-eyes {
+  transform: translate(var(--cat-gaze-x, -2px), 3px);
+}
+
+#form-login[data-cat-state="covering"] .login-cat-paw-left {
+  transform: translate(14px, -24px);
+}
+
+#form-login[data-cat-state="covering"] .login-cat-paw-right {
+  transform: translate(-10px, -30px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-cat-eyes,
+  .login-cat-paw {
+    transition: none;
+  }
+}
+
 .auth-page #form-register {
   width: 100%;
 }

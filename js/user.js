@@ -59,7 +59,7 @@ function initGlobalEscapeAndOfflineBanner() {
     const activeModals = Array.from(document.querySelectorAll('.modal-overlay.active'));
     if (!activeModals.length) return;
     const topModal = activeModals[activeModals.length - 1];
-    const closeTrigger = topModal.querySelector('.user-modal-close-btn, .library-card-modal-close, .btn-close-modal, [data-dismiss-modal]');
+    const closeTrigger = topModal.querySelector('.user-modal-close-btn, .btn-close-modal, [data-dismiss-modal]');
     if (closeTrigger) closeTrigger.click();
     else topModal.classList.remove('active');
   });
@@ -284,36 +284,34 @@ function initUserDropdown() {
     });
   }
 
-    // Setup modal đổi mật khẩu dùng chung nếu chưa có trên DOM
+  // Setup modal đổi mật khẩu dùng chung nếu chưa có trên DOM
   let pwdModal = document.getElementById('modalChangePasswordGlobal');
   if (!pwdModal) {
     pwdModal = document.createElement('div');
     pwdModal.className = 'modal-overlay';
     pwdModal.id = 'modalChangePasswordGlobal';
     pwdModal.innerHTML = `
-      <div class="modal-box modal-box-sm" style="max-width: 420px; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin: auto;">
-        <div class="user-modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px;">
-          <div class="user-modal-title" style="font-size: 16px; font-weight: 700; color: #1D5D86;">ĐỔI MẬT KHẨU TÀI KHOẢN</div>
-          <button type="button" class="user-modal-close-btn" id="btnCloseChangePwdGlobal" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #64748B;">✕</button>
+      <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="userChangePwdTitle">
+        <div class="modal-header">
+          <div class="modal-title" id="userChangePwdTitle">LEAF LIBRARY - ĐỔI MẬT KHẨU</div>
+          <button type="button" class="modal-close-btn" id="btnCloseChangePwdGlobal" aria-label="Đóng" data-dismiss-modal>✕</button>
         </div>
-        <div class="user-modal-body" style="display: flex; flex-direction: column; gap: 14px;">
-          <div>
-            <label for="userCurrentPwdInput" style="font-size: 13px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">Mật khẩu hiện tại</label>
-            <input type="password" class="profile-form-input" id="userCurrentPwdInput" placeholder="Nhập mật khẩu hiện tại..." style="width: 100%; height: 38px; border: 1px solid #DCE4EC; border-radius: 6px; padding: 0 12px; font-size: 13.5px;">
-          </div>
-          <div>
-            <label for="userNewPwdInput" style="font-size: 13px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">Mật khẩu mới (tối thiểu 8 ký tự)</label>
-            <input type="password" class="profile-form-input" id="userNewPwdInput" placeholder="Nhập mật khẩu mới..." style="width: 100%; height: 38px; border: 1px solid #DCE4EC; border-radius: 6px; padding: 0 12px; font-size: 13.5px;">
-          </div>
-          <div>
-            <label for="userConfirmPwdInput" style="font-size: 13px; font-weight: 600; color: #475569; display: block; margin-bottom: 6px;">Xác nhận mật khẩu mới</label>
-            <input type="password" class="profile-form-input" id="userConfirmPwdInput" placeholder="Nhập lại mật khẩu mới..." style="width: 100%; height: 38px; border: 1px solid #DCE4EC; border-radius: 6px; padding: 0 12px; font-size: 13.5px;">
-          </div>
-          <div id="userChangePwdError" class="field-error-text" role="alert" style="display: none;"></div>
-          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
-            <button type="button" class="btn-profile-gray" id="btnCancelChangePwdGlobal" style="padding: 8px 16px; border-radius: 6px; border: 1px solid #CBD5E1; background: #F1F5F9; color: #475569; cursor: pointer; font-weight: 600;">HỦY BỎ</button>
-            <button type="button" class="btn-profile-primary" id="btnConfirmChangePwdGlobal" style="padding: 8px 18px; border-radius: 6px; border: none; background: #1D5D86; color: #fff; cursor: pointer; font-weight: 600;">CẬP NHẬT</button>
-          </div>
+        <div class="modal-body">
+          <form class="supplier-form-stack" id="userChangePwdForm">
+            <div class="supplier-field-block">
+              <label class="supplier-label-italic" for="userCurrentPwdInput">Mật khẩu hiện tại</label>
+              <input type="password" class="form-input-text" id="userCurrentPwdInput" autocomplete="current-password" placeholder="Nhập mật khẩu hiện tại...">
+            </div>
+            <div class="supplier-field-block">
+              <label class="supplier-label-italic" for="userNewPwdInput">Mật khẩu mới</label>
+              <input type="password" class="form-input-text" id="userNewPwdInput" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự...">
+            </div>
+            <div id="userChangePwdError" class="field-error-text" role="alert" style="display: none;"></div>
+            <div class="confirm-buttons-row" style="margin-top: 8px;">
+              <button type="button" class="btn-action-gray" id="btnCancelChangePwdGlobal">HỦY BỎ</button>
+              <button type="submit" class="btn-action-blue" id="btnConfirmChangePwdGlobal">CẬP NHẬT</button>
+            </div>
+          </form>
         </div>
       </div>
     `;
@@ -336,11 +334,12 @@ function initUserDropdown() {
       if (e.target === pwdModal) closePwd();
     });
 
-    const submitPwdChange = async () => {
+    document.getElementById('userChangePwdForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
       const btnConfirm = document.getElementById('btnConfirmChangePwdGlobal');
+      if (btnConfirm.disabled) return;
       const cur = document.getElementById('userCurrentPwdInput').value;
       const nw = document.getElementById('userNewPwdInput').value.trim();
-      const cf = document.getElementById('userConfirmPwdInput').value.trim();
 
       showPwdErr('');
       if (!cur || !nw) {
@@ -355,27 +354,12 @@ function initUserDropdown() {
         showPwdErr('Mật khẩu mới không được trùng với mật khẩu hiện tại.');
         return;
       }
-      if (nw !== cf) {
-        showPwdErr('Xác nhận mật khẩu mới không khớp.');
-        return;
-      }
-
-      let session = {};
-      try {
-        const raw = localStorage.getItem('ixs_library_session') || localStorage.getItem('ixs_library_current_user');
-        if (raw) session = JSON.parse(raw);
-      } catch (_) {}
-
-      const username = session.username || 'tannin';
-      if (btnConfirm) {
-        btnConfirm.disabled = true;
-        btnConfirm.dataset.origText = btnConfirm.textContent;
-        btnConfirm.textContent = 'Đang cập nhật...';
-      }
+      const originalText = btnConfirm.textContent;
+      btnConfirm.disabled = true;
+      btnConfirm.textContent = 'Đang xử lý...';
 
       try {
         await DataService.request('POST', '/auth/password/change', {
-          username: username,
           currentPassword: cur,
           newPassword: nw
         });
@@ -387,21 +371,9 @@ function initUserDropdown() {
           : (err.message || 'Mật khẩu hiện tại không chính xác hoặc không thể cập nhật.');
         showPwdErr(msg);
       } finally {
-        if (btnConfirm) {
-          btnConfirm.disabled = false;
-          btnConfirm.textContent = btnConfirm.dataset.origText || 'CẬP NHẬT';
-        }
+        btnConfirm.disabled = false;
+        btnConfirm.textContent = originalText;
       }
-    };
-
-    document.getElementById('btnConfirmChangePwdGlobal')?.addEventListener('click', submitPwdChange);
-    ['userCurrentPwdInput', 'userNewPwdInput', 'userConfirmPwdInput'].forEach(id => {
-      document.getElementById(id)?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitPwdChange();
-        }
-      });
     });
   }
 
@@ -411,7 +383,6 @@ function initUserDropdown() {
       dropdownMenu.classList.remove('active');
       document.getElementById('userCurrentPwdInput').value = '';
       document.getElementById('userNewPwdInput').value = '';
-      document.getElementById('userConfirmPwdInput').value = '';
       const errEl = document.getElementById('userChangePwdError');
       if (errEl) {
         errEl.textContent = '';
@@ -756,6 +727,96 @@ function initLibraryCardModal() {
   const modal = document.getElementById('modalLibraryCard');
   if (!modal) return;
 
+  modal.innerHTML = `
+      <div class="modal-box modal-box-sm" role="dialog" aria-modal="true" aria-labelledby="libraryCardTitle" style="width: 440px;">
+        <div class="modal-header">
+          <div class="modal-title" id="libraryCardTitle">LEAF LIBRARY - XEM TRƯỚC THẺ THƯ VIỆN</div>
+          <button type="button" class="modal-close-btn" id="btnCloseLibraryCardModal" aria-label="Đóng" data-dismiss-modal>✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="leaf-library-card" id="printableLibraryCard">
+            <div class="leaf-card-topbar">
+              <span>THẺ THƯ VIỆN LEAF</span>
+            </div>
+            <div class="leaf-card-body">
+              <img class="leaf-card-watermark" src="../assets/images/logo-leaf.png" alt="" draggable="false">
+
+              <div class="leaf-card-field">
+                <div class="leaf-card-label">MÃ THẺ</div>
+                <div class="leaf-card-value-id" id="libCardId"></div>
+              </div>
+
+              <div class="leaf-card-field">
+                <div class="leaf-card-label">HỌ &amp; TÊN</div>
+                <div class="leaf-card-value-name" id="libCardName"></div>
+              </div>
+
+              <div class="leaf-card-row-2col">
+                <div>
+                  <div class="leaf-card-label">ĐỐI TƯỢNG</div>
+                  <div class="leaf-card-value-sub" id="libCardType"></div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="leaf-card-label">HẠN SỬ DỤNG</div>
+                  <div class="leaf-card-value-sub" id="libCardExpiry"></div>
+                </div>
+              </div>
+
+              <div class="leaf-card-barcode">
+                <svg viewBox="0 0 220 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="2" width="3" height="40" fill="#000"/>
+                  <rect x="12" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="16" y="2" width="4" height="40" fill="#000"/>
+                  <rect x="23" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="28" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="33" y="2" width="5" height="40" fill="#000"/>
+                  <rect x="41" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="46" y="2" width="3" height="40" fill="#000"/>
+                  <rect x="52" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="57" y="2" width="4" height="40" fill="#000"/>
+                  <rect x="64" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="69" y="2" width="3.5" height="40" fill="#000"/>
+                  <rect x="76" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="81" y="2" width="4.5" height="40" fill="#000"/>
+                  <rect x="89" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="94" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="99" y="2" width="5" height="40" fill="#000"/>
+                  <rect x="107" y="2" width="2.5" height="40" fill="#000"/>
+                  <rect x="113" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="118" y="2" width="4" height="40" fill="#000"/>
+                  <rect x="125" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="130" y="2" width="3" height="40" fill="#000"/>
+                  <rect x="136" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="141" y="2" width="5" height="40" fill="#000"/>
+                  <rect x="149" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="154" y="2" width="3.5" height="40" fill="#000"/>
+                  <rect x="161" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="166" y="2" width="4" height="40" fill="#000"/>
+                  <rect x="173" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="178" y="2" width="5" height="40" fill="#000"/>
+                  <rect x="186" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="191" y="2" width="3" height="40" fill="#000"/>
+                  <rect x="197" y="2" width="2" height="40" fill="#000"/>
+                  <rect x="202" y="2" width="4" height="40" fill="#000"/>
+                  <rect x="209" y="2" width="1.5" height="40" fill="#000"/>
+                  <rect x="213" y="2" width="3" height="40" fill="#000"/>
+                </svg>
+              </div>
+            </div>
+            <div class="leaf-card-bottombar"></div>
+          </div>
+
+          <div class="confirm-buttons-row" style="margin-top: 18px;">
+            <button type="button" class="btn-action-gray" id="btnExitLibraryCard">ĐÓNG</button>
+            <button type="button" class="btn-action-blue" id="btnPrintLibraryCard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>IN THẺ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+  `;
+
   const btnClose = document.getElementById('btnCloseLibraryCardModal');
   const btnExit = document.getElementById('btnExitLibraryCard');
   const btnPrint = document.getElementById('btnPrintLibraryCard');
@@ -783,30 +844,11 @@ function openLibraryCardModal() {
   const modal = document.getElementById('modalLibraryCard');
   if (!modal) return;
 
-  let session = null;
-  try {
-    const raw = localStorage.getItem('ixs_library_session') || localStorage.getItem('ixs_library_current_user');
-    if (raw) session = JSON.parse(raw);
-  } catch (_) {}
-
-  const readerRec = (typeof getReaders === 'function' && session)
-    ? getReaders().find(r => String(r.id) === String(session.id || session.readerId || '') || (session.username && r.username === session.username))
-    : null;
-  const info = { ...(session || {}), ...(readerRec || {}) };
-
-  const currentName = info.fullName || info.name || document.getElementById('profFullName')?.value || 'LUU TAN NIN';
-  const currentCode = info.id || document.getElementById('profCodeValue')?.textContent || 'BD004';
-  const currentRole = info.readerType || info.role || 'Sinh viên';
-  const currentExpire = info.expiryDate || info.expireDate || '31 / 12 / 2026';
-
-  const nameEl = document.getElementById('libCardName');
-  if (nameEl) nameEl.textContent = currentName.toUpperCase();
-  const codeEl = document.getElementById('libCardCode');
-  if (codeEl) codeEl.textContent = currentCode;
-  const roleEl = document.getElementById('libCardRole');
-  if (roleEl) roleEl.textContent = currentRole;
-  const expireEl = document.getElementById('libCardExpire');
-  if (expireEl) expireEl.textContent = currentExpire;
+  const reader = getBorrowReaderProfile();
+  document.getElementById('libCardName').textContent = reader.fullName || '—';
+  document.getElementById('libCardId').textContent = reader.id || '—';
+  document.getElementById('libCardType').textContent = reader.readerType || reader.role || '—';
+  document.getElementById('libCardExpiry').textContent = reader.expiryDate || reader.expireDate || '—';
 
   modal.classList.add('active');
 }
@@ -981,19 +1023,8 @@ function renderCatalogSearch(query) {
   const categoryFilter = document.getElementById('filterCategory');
   const selectedCategory = categoryFilter?.selectedIndex > 0 ? categoryFilter.selectedOptions[0].textContent.trim() : '';
   const searchTerms = normalizeCatalogText(query).split(/\s+/).filter(Boolean);
-  const copies = DataService.getAll(DataService.KEYS.BOOK_COPIES, []);
-  const allCopies = [
-    ...copies,
-    ...defaultBookCopies.filter(c => !copies.some(dc => dc.id === c.id))
-  ];
-  const databaseBooks = DataService.getAll(DataService.KEYS.BOOK_TITLES, []);
-  const books = [
-    ...databaseBooks,
-    ...defaultBookTitles.filter(sample => !databaseBooks.some(book =>
-      String(book.id) === String(sample.id) ||
-      normalizeCatalogText(book.title) === normalizeCatalogText(sample.title)
-    ))
-  ];
+  const allCopies = getBookCopies();
+  const books = getBookTitles();
 
   const results = books.filter(book => {
     const searchableText = normalizeCatalogText([
@@ -1111,15 +1142,7 @@ function openCatalogBookDetail(bookId) {
   const emptyFrame = document.getElementById('catalogEmptyFrame');
   const filtersRow = document.querySelector('.catalog-filters-row');
   const paginationRow = document.getElementById('catalogPaginationRow');
-  const databaseBooks = DataService.getAll(DataService.KEYS.BOOK_TITLES, []);
-  const books = [
-    ...databaseBooks,
-    ...defaultBookTitles.filter(sample => !databaseBooks.some(book =>
-      String(book.id) === String(sample.id) ||
-      normalizeCatalogText(book.title) === normalizeCatalogText(sample.title)
-    ))
-  ];
-  const book = books.find(item => String(item.id) === String(bookId));
+  const book = getBookTitles().find(item => String(item.id) === String(bookId));
   if (!book || !detailView) return;
 
   const copies = DataService.getAll(DataService.KEYS.BOOK_COPIES, [])
@@ -1351,22 +1374,18 @@ function initBorrowRegistration() {
 
 function openBorrowRegistration(bookId, preferredCopyId) {
   const modal = document.getElementById('modalBorrowRegistration');
-  const databaseBooks = DataService.getAll(DataService.KEYS.BOOK_TITLES, []);
-  const book = [...databaseBooks, ...defaultBookTitles.filter(sample => !databaseBooks.some(item =>
-    String(item.id) === String(sample.id) ||
-    normalizeCatalogText(item.title) === normalizeCatalogText(sample.title)
-  ))].find(item => String(item.id) === String(bookId));
+  const book = getBookTitles().find(item => String(item.id) === String(bookId));
   if (!book || !modal) return;
 
   const reader = getBorrowReaderProfile();
   activeBorrowBook = book;
   document.getElementById('borrowReaderName').value = reader.fullName;
-  document.getElementById('borrowReaderGender').value = reader.gender;
-  document.getElementById('borrowReaderDob').value = reader.dob;
+  document.getElementById('borrowReaderGender').value = reader.gender || '';
+  document.getElementById('borrowReaderDob').value = reader.dob || '';
   document.getElementById('borrowReaderCccd').value = String(reader.cccd || '').trim().toLowerCase() === 'abc' ? '' : (reader.cccd || '');
-  document.getElementById('borrowReaderAddress').value = reader.address;
-  document.getElementById('borrowReaderPhone').value = reader.phone;
-  document.getElementById('borrowReaderEmail').value = reader.email;
+  document.getElementById('borrowReaderAddress').value = reader.address || '';
+  document.getElementById('borrowReaderPhone').value = reader.phone || '';
+  document.getElementById('borrowReaderEmail').value = reader.email || '';
   document.getElementById('borrowReaderCode').textContent = reader.id;
   document.getElementById('borrowRequestBookTitle').textContent = book.title;
   document.getElementById('borrowRequestBookMeta').textContent = `Đầu sách: ${book.id} · ${book.category || book.genre || 'Chưa phân loại'}`;
@@ -1381,11 +1400,7 @@ function openBorrowRegistration(bookId, preferredCopyId) {
   // Đổ danh sách các cuốn sách (bản sao) sẵn sàng vào select
   const copySelect = document.getElementById('borrowSelectCopy');
   if (copySelect) {
-    let allCopies = [];
-    try {
-      allCopies = DataService.getAll(DataService.KEYS.BOOK_COPIES, typeof defaultBookCopies !== 'undefined' ? defaultBookCopies : []);
-    } catch (_) {}
-    const bookCopies = allCopies.filter(c => String(c.bookId || c.bookTitleId) === String(book.id));
+    const bookCopies = getBookCopies().filter(c => String(c.bookId || c.bookTitleId) === String(book.id));
     const availableCopies = bookCopies.filter(c => {
       const st = normalizeCatalogText(c.circulationStatus || c.status || '');
       return !st.includes('dang muon') && !st.includes('khoa') && !st.includes('mat') && !st.includes('hong');
@@ -1429,24 +1444,21 @@ function getSessionUser() {
 }
 
 function getBorrowReaderProfile() {
-  const defaults = {
-    id: 'BD004', fullName: 'Lưu Tấn Nin', name: 'Lưu Tấn Nin', gender: 'Nam',
-    dob: '10 / 11 / 2006', cccd: '', address: 'O17, Ap 4, My An, Tay Ninh',
-    phone: '0363894957', email: 'luutannin@gmail.com'
-  };
+  let session = {};
   try {
-    const session = JSON.parse(localStorage.getItem('ixs_library_session') || localStorage.getItem('ixs_library_current_user') || '{}');
-    return { ...defaults, ...session, fullName: session.fullName || session.name || defaults.fullName };
-  } catch (_) {
-    return defaults;
-  }
+    const raw = localStorage.getItem('ixs_library_session') || sessionStorage.getItem('ixs_library_session') || localStorage.getItem('ixs_library_current_user');
+    session = JSON.parse(raw || '{}') || {};
+  } catch (_) {}
+  const id = String(session.id || session.readerId || '');
+  const reader = id && DataService.getAll(DataService.KEYS.READERS, []).find(item => String(item.id) === id);
+  const profile = { ...session, ...reader };
+  return { ...profile, id, fullName: reader?.fullName || reader?.name || session.fullName || session.name || '' };
 }
 
 function getActiveBorrowBook() {
   const bookId = document.getElementById('catalogBookDetail')?.dataset.bookId;
   if (activeBorrowBook && (!bookId || String(activeBorrowBook.id) === String(bookId))) return activeBorrowBook;
-  const databaseBooks = DataService.getAll(DataService.KEYS.BOOK_TITLES, []);
-  return [...databaseBooks, ...defaultBookTitles].find(book => String(book.id) === String(bookId)) || null;
+  return getBookTitles().find(book => String(book.id) === String(bookId)) || null;
 }
 
 function initBookshelfPage() {
@@ -1506,11 +1518,7 @@ function initBookshelfPage() {
     const tbody = document.getElementById('copiesModalTableBody');
     if (!modal || !tbody) return;
 
-    let copies = [];
-    try {
-      copies = DataService.getAll(DataService.KEYS.BOOK_COPIES, typeof defaultBookCopies !== 'undefined' ? defaultBookCopies : []);
-    } catch (_) {}
-    const bookCopies = copies.filter(c => String(c.bookId || c.bookTitleId) === String(bookId));
+    const bookCopies = getBookCopies().filter(c => String(c.bookId || c.bookTitleId) === String(bookId));
 
     if (title) title.textContent = `DANH SÁCH BẢN SAO - ${bookId}`;
 
@@ -1550,13 +1558,7 @@ function initBookshelfPage() {
   const saveShelf = shelf => {
     localStorage.setItem(storageKey, JSON.stringify(shelf));
   };
-  const getBooks = () => {
-    const databaseBooks = DataService.getAll(DataService.KEYS.BOOK_TITLES, []);
-    return [...databaseBooks, ...defaultBookTitles.filter(sample => !databaseBooks.some(book =>
-      String(book.id) === String(sample.id) ||
-      normalizeCatalogText(book.title) === normalizeCatalogText(sample.title)
-    ))];
-  };
+  const getBooks = getBookTitles;
 
   function render() {
     const books = getBooks();
@@ -1922,7 +1924,7 @@ function initReaderHistoryPage() {
       currentPage = 1;
     }
     if (currentFilter === 'Yêu cầu mượn') {
-      const titles = DataService.getAll(DataService.KEYS.BOOK_TITLES, typeof defaultBookTitles !== 'undefined' ? defaultBookTitles : []);
+      const titles = getBookTitles();
       const q = normalizeCatalogText(searchInput?.value || '');
       const reqList = getReaderBorrowRequests().map(r => {
         const bId = r.bookId || r.bookTitleId || '';
@@ -1994,7 +1996,7 @@ function initReaderHistoryPage() {
 
     const pendingRenewalIds = new Set(
       getPendingRenewals()
-        .filter(r => String(r.status || '').toUpperCase().includes('CHO'))
+        .filter(r => normalizeCatalogText(r.status).replace(/_/g, ' ') === 'cho duyet')
         .map(r => String(r.loanId))
     );
     const historyList = (typeof getReaderHistory === 'function' ? getReaderHistory() : []).map(item => {
@@ -2037,7 +2039,9 @@ function initReaderHistoryPage() {
       const canRenew = item.status === 'Đang mượn' && !item.renewed;
       const renewBtn = canRenew
         ? `<button type="button" class="btn-renew-pill" data-renew-loan-id="${escapeCatalogHtml(item.id)}" title="Gia hạn sách thêm 7 ngày">Gia hạn</button>`
-        : (item.renewed ? `<span style="font-size: 12px; color: #1D5D86; font-weight: 500; margin-left: 6px;">(Chờ duyệt)</span>` : '');
+        : (item.renewed && item.status !== 'Đã trả'
+          ? `<span style="font-size: 12px; color: #1D5D86; font-weight: 500; margin-left: 6px;">(Chờ duyệt)</span>`
+          : '');
       const bDate = String(item.borrowDate || '—').replace(/\s*\/\s*/g, '/');
       const dDate = String(item.dueDate || '—').replace(/\s*\/\s*/g, '/');
       let statusBadge = '';

@@ -21,6 +21,9 @@ function togglePassword(trigger) {
   if (!input) return;
   const showing = input.type === 'password';
   input.type = showing ? 'text' : 'password';
+  if (input.id === 'demo-login-pwd') {
+    document.getElementById('form-login').dataset.catState = showing ? 'covering' : 'watching';
+  }
   if (icon) {
     icon.classList.toggle('fa-eye', !showing);
     icon.classList.toggle('fa-eye-slash', showing);
@@ -150,7 +153,7 @@ async function handleLogin() {
         phone: String(user.phone || ''),
         cccd: String(user.cccd || ''),
         dob: String(user.dob || ''),
-        gender: String(user.gender || 'Nam'),
+        gender: String(user.gender || ''),
         address: String(user.address || ''),
         avatarUrl: String(user.avatarUrl || '')
       };
@@ -263,6 +266,34 @@ async function validateRegister() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const loginForm = document.getElementById('form-login');
+  const loginPassword = document.getElementById('demo-login-pwd');
+  const loginInputs = [document.getElementById('demo-login-email'), loginPassword];
+  const measurement = document.createElement('canvas').getContext('2d');
+
+  loginInputs.forEach(input => {
+    if (!input || !loginForm) return;
+
+    const followCaret = () => {
+      if (input === loginPassword && input.type === 'text') {
+        loginForm.dataset.catState = 'covering';
+        return;
+      }
+
+      const caret = input.selectionEnd ?? input.value.length;
+      const text = input.type === 'password' ? '•'.repeat(caret) : input.value.slice(0, caret);
+      const style = getComputedStyle(input);
+      if (measurement) measurement.font = style.font;
+      const textWidth = measurement?.measureText(text).width ?? caret * 8;
+      const contentWidth = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const progress = Math.min(1, Math.max(0, (textWidth - input.scrollLeft) / Math.max(1, contentWidth)));
+      loginForm.style.setProperty('--cat-gaze-x', `${-6 + progress * 7}px`);
+      loginForm.dataset.catState = 'watching';
+    };
+
+    ['focus', 'input', 'keyup', 'click'].forEach(type => input.addEventListener(type, followCaret));
+  });
+
   const bindEnter = (selector, handler) => {
     document.querySelectorAll(selector).forEach(el => {
       el.addEventListener('keydown', (e) => {

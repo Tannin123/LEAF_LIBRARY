@@ -393,16 +393,18 @@
               </div>
 
               <div class="loan-form-row">
-                <label for="loanCopyIdInput">Mã sách</label>
+                <label for="loanCopyIdInput">Mã hoặc tên sách</label>
                 <div class="loan-add-book-wrapper">
-                  <input type="text" class="loan-input loan-input-pr32" id="loanCopyIdInput" placeholder="Quét/Nhập mã cuốn sách (VD: CS101-01)...">
+                  <input type="text" class="loan-input loan-input-pr32" id="loanCopyIdInput" placeholder="Nhập tên sách hoặc quét/nhập mã" autocomplete="off" aria-controls="loanBookSuggestions">
                   <button type="button" class="loan-add-book-btn" id="btnAddLoanBook" title="Thêm cuốn sách vào phiếu">+</button>
                 </div>
               </div>
 
+              <div id="loanBookSuggestions" class="loan-book-suggestions" aria-label="Gợi ý sách" hidden></div>
+
               <!-- Khung danh sách sách đã chọn -->
               <div class="loan-book-list-container" id="loanSelectedBooksList">
-                <div style="text-align: center; color: #64748B; font-size: 13px; padding: 18px 8px;">Chưa chọn cuốn sách nào. Nhập mã cuốn sách ở trên và bấm (+).</div>
+                <div style="text-align: center; color: #64748B; font-size: 13px; padding: 18px 8px;">Chưa chọn cuốn sách nào. Chọn từ gợi ý hoặc nhập mã rồi bấm (+).</div>
               </div>
 
               <div id="loanFormError" class="field-error-text" role="alert" style="display: none;"></div>

@@ -3214,14 +3214,14 @@ td {
   #modalPrintImport.active,
   #modalPrintImport.active .print-sheet,
   #modalPrintImport.active .print-sheet *,
-  #modalPrintCard.active,
-  #modalPrintCard.active #printableLibraryCard,
-  #modalPrintCard.active #printableLibraryCard * {
+  :is(#modalPrintCard, #modalLibraryCard).active,
+  :is(#modalPrintCard, #modalLibraryCard).active #printableLibraryCard,
+  :is(#modalPrintCard, #modalLibraryCard).active #printableLibraryCard * {
     visibility: visible;
   }
 
   #modalPrintImport.active .print-sheet,
-  #modalPrintCard.active #printableLibraryCard {
+  :is(#modalPrintCard, #modalLibraryCard).active #printableLibraryCard {
     position: fixed;
     left: 50%;
     top: 20px;
@@ -3231,7 +3231,7 @@ td {
     box-shadow: none !important;
   }
 
-  #modalPrintCard.active #printableLibraryCard {
+  :is(#modalPrintCard, #modalLibraryCard).active #printableLibraryCard {
     max-width: 380px;
   }
 
@@ -3603,6 +3603,36 @@ td {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.loan-book-suggestions {
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid #CBD5E1;
+  border-radius: 4px;
+}
+
+.loan-book-suggestion {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid #E2E8F0;
+  background: white;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.loan-book-suggestion:hover,
+.loan-book-suggestion:focus-visible {
+  background: #EAF2F8;
+}
+
+.loan-book-suggestion small {
+  display: block;
+  margin-top: 2px;
+  color: #475569;
 }
 
 .loan-book-list-container {

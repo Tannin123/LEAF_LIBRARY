@@ -820,7 +820,7 @@ app.post('/api/auth/login', async (req, res, next) => {
     const phoneDigits = username.replace(/\D/g, '');
     const result = await pool.query(
       `SELECT a.tendangnhap, a.matkhau, a.vaitro, a.trangthai,
-              u.manguoidung, u.hoten, u.email, u.sodienthoai, u.cccd,
+              u.manguoidung, u.hoten, u.email, u.sodienthoai, u.cccd, u.gioitinh, u.ngaysinh, u.diachi,
               b.mabandoc, n.manhanvien
        FROM taikhoan a
        LEFT JOIN nguoidung u ON u.tendangnhap = a.tendangnhap
@@ -853,7 +853,10 @@ app.post('/api/auth/login', async (req, res, next) => {
       accountType: account.mabandoc ? 'reader' : account.manhanvien ? 'employee' : 'account',
       email: String(account.email ?? ''),
       phone: String(account.sodienthoai ?? ''),
-      cccd: String(account.cccd ?? '')
+      cccd: String(account.cccd ?? ''),
+      gender: String(account.gioitinh ?? ''),
+      dob: date(account.ngaysinh) ?? '',
+      address: String(account.diachi ?? '')
     };
     const now = Date.now();
     for (const [expiredToken, session] of sessions) {
