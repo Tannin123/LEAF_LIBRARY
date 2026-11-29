@@ -387,6 +387,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     return `${d} / ${m} / ${y}`;
   }
 
+  function isReturnedLoan(loan) {
+    const status = String(loan.status || '').trim().toUpperCase().replace(/_/g, ' ');
+    return Boolean(loan.returnDate || loan.actualReturnDate || ['ĐÃ TRẢ', 'DA TRA'].includes(status));
+  }
+
   function parseVNDate(str) {
     if (!str) return null;
     const cleaned = str.replace(/\s+/g, '');
@@ -956,7 +961,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         : savedDob;
       document.getElementById('editEthnicity').value = emp.ethnicity || 'Kinh';
       document.getElementById('editEmployeeCccd').value = emp.cccd || '';
-      document.getElementById('editEmployeePosition').value = emp.position || '';
       document.getElementById('editAddress').value = emp.address || '';
       document.getElementById('editPhone').value = emp.phone ? emp.phone.replace(/\./g, '') : '';
       document.getElementById('editEmail').value = emp.email
@@ -1125,7 +1129,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         dob: dobVal,
         ethnicity: document.getElementById('editEthnicity').value,
         cccd: document.getElementById('editEmployeeCccd').value.trim(),
-        position: document.getElementById('editEmployeePosition').value.trim(),
         address: document.getElementById('editAddress').value.trim(),
         phone: formattedPhone,
         email: normalizedEmail,
@@ -3339,7 +3342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function getHistoryStatus(loan, today) {
       const status = String(loan.status || '').trim().toUpperCase();
-      if (loan.returnDate || loan.actualReturnDate || ['ĐÃ TRẢ', 'DA TRA'].includes(status)) return 'ĐÃ TRẢ';
+      if (isReturnedLoan(loan)) return 'ĐÃ TRẢ';
       const dueDate = parseVNDate(loan.dueDate);
       if (dueDate ? dueDate < today : ['QUÁ HẠN', 'QUA HAN'].includes(status)) return 'QUÁ HẠN';
       return 'ĐANG MƯỢN';
@@ -3823,7 +3826,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderRenewalsTable() {
       if (!renewalsTableBody) return;
-      const list = getLocalRenewals();
+      const returnedLoanIds = new Set(
+        getReaderHistory().filter(isReturnedLoan).map(loan => String(loan.id || loan.loanId))
+      );
+      const list = getLocalRenewals().filter(request => !returnedLoanIds.has(String(request.loanId)));
       const q = (searchRenInput?.value || '').trim().toLowerCase();
       const fromV = filterRenFrom?.value || '';
       const toV = filterRenTo?.value || '';
@@ -4288,6 +4294,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       if (!offlineMode && apiReturnRes) {
+        loan.status = 'Đã trả';
         await Promise.all([
           DataService.hydrate(DataService.KEYS.READER_HISTORY, 'readerHistory', []).catch(() => {}),
           DataService.hydrate(DataService.KEYS.BOOK_COPIES, 'bookCopies', []).catch(() => {}),
@@ -4306,6 +4313,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         closeReturnModal();
         renderLoansTable();
+        renderRenewalsTable();
         renderViolationsTable();
         return;
       }
@@ -4402,6 +4410,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       closeReturnModal();
       renderLoansTable();
+      renderRenewalsTable();
     });
 
     // Modal Lập phiếu phạt thủ công (Seq 2.9.1)

@@ -1637,7 +1637,13 @@ app.put('/api/:resource/:id', async (req, res, next) => {
           [role, needsAccount ? 'ACTIVE' : value(body,'status','trangThai'), oldUsername, initialHash]
         );
         if (staffId && reader) await client.query('UPDATE bandoc SET loaibandoc=$1,tongnophat=COALESCE($2,tongnophat),ngaycapthe=$3,ngayhetthe=$4 WHERE mabandoc=$5', [value(body,'readerType','loaiBanDoc'), value(body,'outstandingFine','tongNoPhat'), dateValue(value(body,'issueDate','ngayCapThe')), dateValue(value(body,'expiryDate','ngayHetHanThe')), id]);
-        else if (staffId) await client.query('UPDATE nhanvien SET chucvu=$1,trangthailamviec=$2,dantoc=COALESCE($3,dantoc) WHERE manhanvien=$4', [value(body,'position','chucVu'), value(body,'employmentStatus','trangThaiLamViec'), value(body,'ethnicity','danToc'), id]);
+        else if (staffId) {
+          const updatePosition = 'position' in body || 'chucVu' in body;
+          await client.query(
+            'UPDATE nhanvien SET chucvu=CASE WHEN $5 THEN $1 ELSE chucvu END,trangthailamviec=$2,dantoc=COALESCE($3,dantoc) WHERE manhanvien=$4',
+            [value(body,'position','chucVu'), value(body,'employmentStatus','trangThaiLamViec'), value(body,'ethnicity','danToc'), id, updatePosition]
+          );
+        }
         await client.query('COMMIT');
         return res.json({ id, username: oldUsername, name, role: role ?? current.rows[0].vaitro, status: needsAccount ? 'ACTIVE' : value(body, 'status', 'trangThai') ?? current.rows[0].trangthai });
       } catch (error) { await client.query('ROLLBACK'); throw error; }
